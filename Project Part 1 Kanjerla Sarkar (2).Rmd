@@ -86,7 +86,7 @@ This data set is appropriate for our research questions because it includes info
 
 - Body Mass Index (BMI) [`bmi` in dataset] is a continuous quantitative variable in kg/m\^2. It takes the $\frac{\text{weight in kilograms}}{[\text{height in meters}]^2}$ of an individual and is used by the CDC to define weight categories.
 
-- BMI Category [`bmi_cat` in dataset] is a categorical variable based on an individual's BMI. There are four categories: Underweight ($\text{BMI} < 18.50$), Normal ($18.50 \leq \text{BMI} < 25.00$), Overweight ($25.00 \leq \text{BMI} < 30.00$), and Obese ($\text{BMI} \geq 30.00$).
+- BMI Category [`bmi_cat` in dataset] is a categorical variable based on an individual's BMI. There are four categories: Underweight ($\text{BMI} < 18.50$), Normal ($18.50 \leq \text{BMI} < 25.00$), Overweight ($25.00 \leq \text{BMI} < 30.00$), and Obese ($\text{BMI} \geq 30.00$). 
 
 - Obesity Status [`obesity` in dataset] is a categorical variable based on BMI category, sorting patients on whether they are "Obese" or "Not Obese".
 
@@ -217,7 +217,7 @@ ggplot(brfss_RQ2, aes(x = sleep7hr, fill = obesity)) +
   theme_minimal()
 ```
 
-First, we compared the general distribution of hours of sleep between obese and not obese individuals, with not obese individuals showing a slightly greater proportion of individuals sleeping 7 hours or greater. The quantiles of reported sleep duration were the same for both obesity groups. 
+First, we compared the general distribution of hours of sleep between obese and not obese individuals, with not obese individuals showing a slightly greater proportion of individuals sleeping 7 hours or greater. The quantiles of reported sleep duration were the same for both obesity groups.
 
 However, after looking at the proportion of individuals classified as obese between sleep categories, we saw that 30.54% of the 212,715 individuals who slept 7 hours or more a night were obese, as opposed to 38.52% of the 97,050 who slept less than 7 hours. The stacked bar chart indicates a similar pattern, indicating a possible association between sleeping insufficiently (\<7 hours a night) and obesity.
 
