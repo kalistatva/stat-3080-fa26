@@ -4,7 +4,7 @@ author:
   - "Shivani Kanjerla"
   - "Nishorgo Sarkar"
 fontsize: 12pt
-geometry: margin=1in
+geometry: margin=0.8in
 urlcolor: black
 output: pdf_document
 header-includes:
@@ -13,7 +13,8 @@ header-includes:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, highlight=FALSE)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 4, out.height = "30%", 
+                      echo = TRUE, highlight = FALSE, fig.align = 'center')
 ```
 
 ```{r packages-cleanup, echo=FALSE, warning=FALSE, message=FALSE}
@@ -57,7 +58,7 @@ brfss_RQ2 <- brfss |>
 
 ## Introduction
 
-After doing initial data analysis in Part 1, we decided to investigate whether there was an association between sleep duration (less than 7 hours versus 7 hours or more) and obesity status among adults in the United States. We used data from the Center for Disease Control's (CDC) 2025 Behavioral Risk Factor Surveillance System, which contains 356,158 responses from 47 states and Washington, D.C., Guam, and Puerto Rico to a standardized questionnaire asking participants about their health and lifestyle behaviors, including their average sleep per day (to the nearest hour) and their height/weight. Survey responses were collected through random-digit dialing by state health departments throughout 2025. Before releasing the dataset, the CDC processed the survey responses and created multiple calculated variables to make the data easier to analyze. For instance, the CDC calculated participants' BMI using their self-reported height and weight and classified them into categories such as underweight, normal weight, overweight, and obese.
+After doing initial data analysis in Part 1, we decided to investigate whether there was an association between sleep duration (less than 7 hours versus 7 hours or more) and obesity status among adults in the United States. We used data from the Center for Disease Control's (CDC) 2025 Behavioral Risk Factor Surveillance System, which contains 356,158 responses across the U.S. Rico to a standardized questionnaire asking participants about their health and lifestyle behaviors. Before releasing the dataset, the CDC processed the survey responses and created multiple calculated variables, including using self-reported height and weight to categorize patients as obese.
 
 Each row in our dataset included behavioral data for each survey respondent. To investigate this association, we focused on two of our original variables:
 
@@ -65,41 +66,134 @@ Each row in our dataset included behavioral data for each survey respondent. To 
 
 - Obesity Status [`obesity` in dataset] is a categorical variable based on BMI category, sorting patients on whether they are "Obese" ($BMI \geq 30.00$) or "Not Obese" ($BMI < 30.00$).
 
-In our exploratory data analysis, we found that there was a difference between the proportions of adults who slept less than 7 hours that were not obese (30.54% of 212,715 individuals) and were obese (38.52% of 97,050 individuals), as shown in the proportional stacked bar chart below.
+In our exploratory data analysis, we found that there was a possibly significant difference between the proportion of obese and non-obese individuals that reported sleeping less than 7 hours on average per night, which may indicate a broader association between sleep and obesity.
 
-```{r, echo = FALSE}
-ggplot(brfss_RQ2, aes(x = sleep7hr, fill = obesity)) +
-  geom_bar(position = "fill") +
-  scale_fill_fish_d(option = "Ostracion_whitleyi") +
-  labs(
-    x = "Sleep Duration",
-    y = "Proportion of Respondents",
-    fill = "Obesity Status",
-    title = "Proportional Stacked Bar Chart of Respondents' Obesity Status by Sleep Category"
-  ) +
-  theme_minimal()
+```{r eda-plot, echo = FALSE}
+props <- matrix(round(c(37381 / 102345, 59669 / 207420, 97050 / 309765), 4), nrow = 1)
+colnames(props) <- c("Obese", "Not Obese", "Overall")
+
+knitr::kable(
+  props,
+  caption = "Proportion of Respondents Sleeping Less Than 7 Hours",
+  align = "c"
+)
 ```
 
-We identified a possible statistically significant association between these two variables, which may indicate a broader association between sleep and differences in BMI and obesity rates. Understanding these patterns could help identify which behaviors are linked to higher obesity rates and provide insight into areas where public health efforts may be beneficial. Although our analysis cannot determine whether these behaviors directly cause obesity, it can help us better understand how they are related among adults in the United States.
+Although our analysis cannot determine whether behaviors like sleep directly cause obesity, it can help us better understand how they are related among adults in the United States, providing insight into where public health efforts may be beneficial.
 
+## Methods
 
-## Section headers 
-### Subsection headers, if using
-Your text.
+We conducted a two-sided two-sample z-test for difference in proportions at a significance level of $\alpha = 0.05$. This test is effective as we are comparing two independent groups (obese versus non-obese adults) and our response variable, sleep duration, is binary. This test will allow us to determine whether there is a statistically significant difference in the proportion of adults who sleep less than 7 hours a day between the two groups.
 
-Linebreaks are created using two spaces at the end of the previous line of text, or using the command \newline.  
-Pagebreaks are created using the command \newpage.  
-Note: These commands execute when knitting, moving the end-of-sentence period in the resulting PDF.
+Our parameters were:
 
-```{r, echo=FALSE}
-## R code to create and display summaries in part 1. 
-## This R code will not be printed in the PDF.
-## Remove the ## before all code.
+- $p_1$  = Population proportion of adults who sleep less than 7 hours a day among those classified as obese. 
+- $p_2$  = Population proportion of adults who sleep less than 7 hours a day among those classified as not obese. 
+
+Our parameter of interest was $p_1 - p_2$, or the difference in population proportions between the two groups, with our null and alternative hypotheses being, respectively:
+
+- $H_{0}: p_1 - p_2 = 0$ (The proportion of adults who sleep less than 7 hours a day is the same among obese and non-obese individuals.) 
+
+- $H_a: p_1 - p_2 \neq  0$ (The proportion of adults who sleep less than 7 hours a day differs among obese and non-obese individuals.)
+
+To use a two-sided two-sample z-test for a difference in proportions, our data had to satisfy three assumptions:
+
+1) Random sampling: BRFSS data was collected through random digit dialing of landline and cellular telephone numbers. This allows participants to be treated as randomly selected, however, bias may still be present in the event of nonresponse. 
+
+2) Independence: Each observation is representative of an individual survey respondent and no survey respondent belongs to both obesity categories. Also, each sample represents less than 10% of their respective populations. Therefore, we can assume individual responses to be independent. 
+
+3) Normality: To see whether the sampling distribution for the sample proportions is approximately Normal, we began by checking the large counts condition, which checks if $n_1 \hat{p_{C}}$, $n_1 (1 - \hat{p_{C}})$, $n_2 \hat{p_{C}}$, and $n_2  (1 - \hat{p_{C}})$ are all greater than 10. These values (listed in order) are all greater than 10, as shown below.
+
+```{r large-counts, echo=FALSE}
+p_hat <- (37381 + 59669) / (102345 + 207420)
+large_counts <- matrix(
+  c(102345 * p_hat, 102345 * (1 - p_hat),
+    207420 * p_hat, 207420 * (1 - p_hat)),
+  nrow = 2,
+  byrow = TRUE,
+  dimnames = list(
+    c("Obese", "Not Obese"),
+    c("Success", "Failure")
+  )
+)
+
+knitr::kable(
+  round(large_counts, 0),
+  caption = "Expected Success and Failure Counts by Obesity Status",
+  align = "c"
+)
 ```
 
-```{r}
-## R code to conduct the test in part 2.
-## This R code will be printed in the PDF.
-## Remove the ## before all code.
+To analyze normality further, we used a Q-Q plot to see whether the our dataset matched a Normal distribution for both the Obese and Not Obese categories. Both datasets closely followed the reference line, supporting the Normal approximation for the sampling distributions of the sample proportions.
+
+```{r qq, echo = FALSE}
+set.seed(130)
+
+p_tot <- (37381 + 59669) / (102345 + 207420)
+
+sim1 <- rbinom(10000, 102345, p_tot) / 102345
+sim2 <- rbinom(10000, 207420, p_tot) / 207420
+
+par(mfrow = c(1, 2))
+
+qqnorm(sim1, main = "Obese Group")
+qqline(sim1, col = "red")
+
+qqnorm(sim2, main = "Non-Obese Group")
+qqline(sim2, col = "red")
+
+par(mfrow = c(1, 1))
 ```
 
+## Results
+
+Using the 2025 BRFSS data, we conducted a two-sided, two-sample z-test to determine if the proportion of adults who sleep less than 7 hours a day differs between obese and non-obese adults. 
+
+Our observed counts were:
+```{r observed-counts, echo = FALSE}
+obese <- c(37381, 102345 - 37381, 102345)
+not_obese <- c(59669, 207420 - 59669, 207420)
+total <- sum(obese, not_obese)
+observed <- rbind(obese, not_obese, total)
+colnames(observed) <- c("Less than 7 hours", "7 hours or more", "Total")
+rownames(observed) <- c("Obese", "Not Obese", "Total")
+
+knitr::kable(
+  round(observed, 0),
+  caption = "Observed Sleep Category Counts by Obesity Status",
+  align = "c"
+)
+```
+
+```{r test}
+# Counts and sample proportions for obese/not obese respondents
+x <- c(37381, 59669)
+n <- c(102345, 207420)
+p <- x/n
+p_hat <- sum(x)/sum(n)
+
+z <- (p[1]-p[2])/sqrt(p_hat*(1-p_hat)*sum(1/n))
+
+output <- c(p1 = p[1], p2 = p[2], observed_diff = (p[1] - p[2]), z = z, 
+            p = 2*pnorm(-abs(z)))
+output
+```
+
+The sample proportion of adults who slept less than 7 hours per day was 0.3652 among obese adults and 0.2877 among non-obese adults which resulted in an observed difference of 0.0776. The two-sample z-test produced a test statistic of 43.7811 and a p-value less than 0.001. Since the p-value is less than our significance level of 0.05, we reject the null hypothesis. There is enough statistical evidence to prove that the population proportion of adults who sleep less than 7 hours per day differs between obese and non-obese adults.
+
+## Conclusions
+
+Our analysis indicates an association between sleep duration and obesity status among adults. Approximately 36.52% of obese respondents reported sleeping less than 7 hours a day compared to 28.77^ of non-obese respondents which is a difference of 7.76 percentage points. 
+Since the BRFSS collects observational data, we cannot establish causation. Other factors such as age, diet, physical activity, and underlying health conditions may contribute to the observed association. Self-reported measurements of sleep duration, height, and weight could also account for inaccuracies. 
+Future studies could follow individuals over time, account for potential confounding variables, and collect direct measurements alongside medical professionals to reduce these limitations. Additionally, incorporating BRFSS survey weights and its sampling design would increase the generalizability of our finds to the U.S. adult population. 
+
+
+## References
+
+Emmerich, Samuel D., et al. “Obesity and Severe Obesity Prevalence in Adults: United States, August 2021–August 2023.” NCHS Data Brief, no. 508, Centers for Disease Control and Prevention, Sept. 2024, https://www.cdc.gov/nchs/products/databriefs/db508.htm.
+
+Ng, Amanda E., et al. “Short Sleep Duration and Sleep Difficulties Among Adults: United States, 2024.” NCHS Data Brief, no. 559, Centers for Disease Control and Prevention, Apr. 2026, https://www.cdc.gov/nchs/products/databriefs/db559.htm.
+
+VanFrank, Brenna, et al. “Adult Smoking Cessation — United States, 2022.” Morbidity and Mortality Weekly Report, vol. 73, no. 29, 25 July 2024, pp. 633–641, Centers for Disease Control and Prevention, https://www.cdc.gov/mmwr/volumes/73/wr/mm7329a1.htm.
+
+Centers for Disease Control and Prevention. “2025 BRFSS Survey Data and Documentation.” Behavioral Risk Factor Surveillance System, 9 Sept. 2026, https://www.cdc.gov/brfss/annual_data/annual_2025.html.
