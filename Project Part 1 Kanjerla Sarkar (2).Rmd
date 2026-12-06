@@ -14,7 +14,7 @@ knitr::opts_chunk$set(fig.width = 7, fig.height = 5, out.height = "40%",
                       echo = TRUE, highlight = FALSE)
 ```
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+```{r echo=FALSE, message=FALSE, warning=FALSE}
 library(tidyverse) # data wrangling and visualization
 library(haven) # reading in XPT file
 library(tinytex) # LaTeX support
