@@ -1,5 +1,8 @@
 ---
-title: "Project Part X" 
+title: "Project Part 2"
+author:
+  - "Shivani Kanjerla"
+  - "Nishorgo Sarkar"
 fontsize: 12pt
 geometry: margin=1in
 urlcolor: black
@@ -13,11 +16,72 @@ header-includes:
 knitr::opts_chunk$set(echo = TRUE, highlight=FALSE)
 ```
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
-## Use this chunk for reading in packages.
-## Use this chunk for reading in the data, combining the data, and any other major data cleaning that is not relevant to show.
-## Remove the ## before all code.
+```{r packages-cleanup, echo=FALSE, warning=FALSE, message=FALSE}
+library(tidyverse) # data wrangling and visualization
+library(haven) # reading in XPT file
+library(tinytex) # LaTeX support
+library(fishualize)
+
+brfss_original <- read_xpt("LLCP2025.XPT")
+
+# selecting columns for BMI, BMI category, smoking status, sleep per night, exercise
+brfss <- brfss_original |>
+  select(`_BMI5`, `_BMI5CAT`, `_SMOKER3`, SLEPTIM1, EXERANY2) |>
+  rename(bmi = `_BMI5`, bmi_cat = `_BMI5CAT`, smoker = `_SMOKER3`, sleep = SLEPTIM1, exercise = EXERANY2)
+
+# adding decimals to BMI
+brfss$bmi <- brfss$bmi / 100
+
+# labels for BMI category
+brfss$bmi_cat <- factor(brfss$bmi_cat, levels = c(1,2,3,4), labels = c("Underweight", "Normal", "Overweight", "Obese"))
+
+# removing 77 - Don't know and 99 - Refused, adding column to sort patients by category
+brfss$sleep[brfss$sleep > 25] <- NA
+brfss <- brfss |>
+  mutate(sleep7hr = ifelse(is.na(sleep), NA, 
+                           ifelse(sleep < 7, "Less than 7 hours", "7 hours or more")),
+         obesity = ifelse(bmi_cat == "Obese", "Obese", "Not Obese"))
+
+# Removing 9 - Don't know/refused/missing and changing to "Current smoker", "Former smoker", "Never smoked"
+brfss$smoker[brfss$smoker == 9] <- NA
+brfss$smoker[brfss$smoker %in% c(2,3)] <- 1
+brfss$smoker <- factor(brfss$smoker, levels = c(1,4), labels = c("Current or former smoker", "Never smoked"))
+
+# Removed 7 - Don't know/not sure and 9 - Refused, added labels
+brfss$exercise[brfss$exercise %in% c(7,9)] <- NA
+brfss$exercise <- factor(brfss$exercise, levels = c(1,2), labels = c("Yes", "No"))
+
+brfss_RQ2 <- brfss |>
+  filter(!is.na(brfss$sleep), !is.na(brfss$bmi_cat))
 ```
+
+## Introduction
+
+After doing initial data analysis in Part 1, we decided to investigate whether there was an association between sleep duration (less than 7 hours versus 7 hours or more) and obesity status among adults in the United States. We used data from the Center for Disease Control's (CDC) 2025 Behavioral Risk Factor Surveillance System, which contains 356,158 responses from 47 states and Washington, D.C., Guam, and Puerto Rico to a standardized questionnaire asking participants about their health and lifestyle behaviors, including their average sleep per day (to the nearest hour) and their height/weight. Survey responses were collected through random-digit dialing by state health departments throughout 2025. Before releasing the dataset, the CDC processed the survey responses and created multiple calculated variables to make the data easier to analyze. For instance, the CDC calculated participants' BMI using their self-reported height and weight and classified them into categories such as underweight, normal weight, overweight, and obese.
+
+Each row in our dataset included behavioral data for each survey respondent. To investigate this association, we focused on two of our original variables:
+
+- Sleep Category [`sleep7hr` in dataset] is a categorical variable sorting individuals into whether they reported, on average, sleeping "Less than 7 hours" or "7 hours or more".
+
+- Obesity Status [`obesity` in dataset] is a categorical variable based on BMI category, sorting patients on whether they are "Obese" ($BMI \geq 30.00$) or "Not Obese" ($BMI < 30.00$).
+
+In our exploratory data analysis, we found that there was a difference between the proportions of adults who slept less than 7 hours that were not obese (30.54% of 212,715 individuals) and were obese (38.52% of 97,050 individuals), as shown in the proportional stacked bar chart below.
+
+```{r, echo = FALSE}
+ggplot(brfss_RQ2, aes(x = sleep7hr, fill = obesity)) +
+  geom_bar(position = "fill") +
+  scale_fill_fish_d(option = "Ostracion_whitleyi") +
+  labs(
+    x = "Sleep Duration",
+    y = "Proportion of Respondents",
+    fill = "Obesity Status",
+    title = "Proportional Stacked Bar Chart of Respondents' Obesity Status by Sleep Category"
+  ) +
+  theme_minimal()
+```
+
+We identified a possible statistically significant association between these two variables, which may indicate a broader association between sleep and differences in BMI and obesity rates. Understanding these patterns could help identify which behaviors are linked to higher obesity rates and provide insight into areas where public health efforts may be beneficial. Although our analysis cannot determine whether these behaviors directly cause obesity, it can help us better understand how they are related among adults in the United States.
+
 
 ## Section headers 
 ### Subsection headers, if using
