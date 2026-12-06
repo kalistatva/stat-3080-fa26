@@ -4,7 +4,7 @@ author:
   - "Shivani Kanjerla"
   - "Nishorgo Sarkar"
 fontsize: 12pt
-geometry: margin=0.8in
+geometry: margin=1in
 urlcolor: black
 output: pdf_document
 header-includes:
@@ -58,13 +58,9 @@ brfss_RQ2 <- brfss |>
 
 ## Introduction
 
-After doing initial data analysis in Part 1, we decided to investigate whether there was an association between sleep duration (less than 7 hours versus 7 hours or more) and obesity status among adults in the United States. We used data from the Center for Disease Control's (CDC) 2025 Behavioral Risk Factor Surveillance System, which contains 356,158 responses across the U.S. Rico to a standardized questionnaire asking participants about their health and lifestyle behaviors. Before releasing the dataset, the CDC processed the survey responses and created multiple calculated variables, including using self-reported height and weight to categorize patients as obese.
+After doing initial data analysis in Part 1, we decided to investigate whether there was an association between sleep duration (less than 7 hours versus 7 hours or more) and obesity status among adults in the United States. We used data from the Center for Disease Control's (CDC) 2025 Behavioral Risk Factor Surveillance System. This survey contains 356,158 responses across the U.S. to a standardized set of questions about health and lifestyle behaviors, along with calculated variables (e.g. obesity status based on patients' self-reported height/weight).
 
-Each row in our dataset included behavioral data for each survey respondent. To investigate this association, we focused on two of our original variables:
-
-- Sleep Category [`sleep7hr` in dataset] is a categorical variable sorting individuals into whether they reported, on average, sleeping "Less than 7 hours" or "7 hours or more".
-
-- Obesity Status [`obesity` in dataset] is a categorical variable based on BMI category, sorting patients on whether they are "Obese" ($BMI \geq 30.00$) or "Not Obese" ($BMI < 30.00$).
+Each row in our dataset included behavioral data for each survey respondent. To categorize sleep, we used the variable Sleep Category, a categorical variable for whether individuals slept, on average, "less than 7 hours" or "7 hours or more" per night. For our second variable, Obesity Status, we classified people as "Obese" ($BMI \geq 30.00$) or "Not Obese" ($BMI < 30.00$).
 
 In our exploratory data analysis, we found that there was a possibly significant difference between the proportion of obese and non-obese individuals that reported sleeping less than 7 hours on average per night, which may indicate a broader association between sleep and obesity.
 
@@ -87,13 +83,12 @@ We conducted a two-sided two-sample z-test for difference in proportions at a si
 
 Our parameters were:
 
-- $p_1$  = Population proportion of adults who sleep less than 7 hours a day among those classified as obese. 
-- $p_2$  = Population proportion of adults who sleep less than 7 hours a day among those classified as not obese. 
+- $p_1$, $p_2$ = Population proportion of adults who sleep less than 7 hours a day among those classified as **obese** and **not obese**, respectively.
+- $p_1 - p_2$ = The difference in population proportions between the two groups.
 
-Our parameter of interest was $p_1 - p_2$, or the difference in population proportions between the two groups, with our null and alternative hypotheses being, respectively:
+Our null and alternative hypotheses were:
 
 - $H_{0}: p_1 - p_2 = 0$ (The proportion of adults who sleep less than 7 hours a day is the same among obese and non-obese individuals.) 
-
 - $H_a: p_1 - p_2 \neq  0$ (The proportion of adults who sleep less than 7 hours a day differs among obese and non-obese individuals.)
 
 To use a two-sided two-sample z-test for a difference in proportions, our data had to satisfy three assumptions:
@@ -102,7 +97,7 @@ To use a two-sided two-sample z-test for a difference in proportions, our data h
 
 2) Independence: Each observation is representative of an individual survey respondent and no survey respondent belongs to both obesity categories. Also, each sample represents less than 10% of their respective populations. Therefore, we can assume individual responses to be independent. 
 
-3) Normality: To see whether the sampling distribution for the sample proportions is approximately Normal, we began by checking the large counts condition, which checks if $n_1 \hat{p_{C}}$, $n_1 (1 - \hat{p_{C}})$, $n_2 \hat{p_{C}}$, and $n_2  (1 - \hat{p_{C}})$ are all greater than 10. These values (listed in order) are all greater than 10, as shown below.
+3) Normality: To see whether the sampling distribution for the sample proportions is approximately Normal, we began by checking the large counts condition, which checks if $n_1 \hat{p_{C}}$, $n_1 (1 - \hat{p_{C}})$, $n_2 \hat{p_{C}}$, and $n_2  (1 - \hat{p_{C}})$ are all greater than 10, $\hat{p_{C}}$ defined as the pooled proportion of individuals sleeping less than 7 hours, on average. These values (listed in order) are all greater than 10, as shown below.
 
 ```{r large-counts, echo=FALSE}
 p_hat <- (37381 + 59669) / (102345 + 207420)
@@ -119,7 +114,7 @@ large_counts <- matrix(
 
 knitr::kable(
   round(large_counts, 0),
-  caption = "Expected Success and Failure Counts by Obesity Status",
+  caption = "Expected Success and Failure Counts by Obesity",
   align = "c"
 )
 ```
@@ -160,20 +155,17 @@ rownames(observed) <- c("Obese", "Not Obese", "Total")
 
 knitr::kable(
   round(observed, 0),
-  caption = "Observed Sleep Category Counts by Obesity Status",
+  caption = "Observed Sleep Category Counts by Obesity",
   align = "c"
 )
 ```
 
 ```{r test}
-# Counts and sample proportions for obese/not obese respondents
-x <- c(37381, 59669)
-n <- c(102345, 207420)
-p <- x/n
-p_hat <- sum(x)/sum(n)
-
-z <- (p[1]-p[2])/sqrt(p_hat*(1-p_hat)*sum(1/n))
-
+x <- c(37381, 59669) # Counts for <7 hours sleep for obese/non-obese responses
+n <- c(102345, 207420) # Total obese/non-obese respondents
+p <- x/n # Sample proportions
+p_hat <- sum(x)/sum(n) # Pooled sample proportion
+z <- (p[1]-p[2]) / sqrt(p_hat*(1-p_hat)*sum(1/n)) # Standard error
 output <- c(p1 = p[1], p2 = p[2], observed_diff = (p[1] - p[2]), z = z, 
             p = 2*pnorm(-abs(z)))
 output
